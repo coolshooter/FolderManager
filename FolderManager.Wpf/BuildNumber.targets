@@ -1,0 +1,64 @@
+<Project>
+  <UsingTask TaskName="ReserveFolderManagerBuildNumber" TaskFactory="RoslynCodeTaskFactory"
+             AssemblyFile="$(MSBuildToolsPath)/Microsoft.Build.Tasks.Core.dll">
+    <ParameterGroup>
+      <CounterDirectory ParameterType="System.String" Required="true" />
+      <BuildNumber ParameterType="System.String" Output="true" />
+    </ParameterGroup>
+    <Task>
+      <Using Namespace="System.Globalization" />
+      <Using Namespace="System.IO" />
+      <Using Namespace="System.Threading" />
+      <Code Type="Fragment" Language="cs"><![CDATA[
+        Directory.CreateDirectory(CounterDirectory);
+        var lockPath = Path.Combine(CounterDirectory, "counter.lock");
+        FileStream counterLock;
+        for (int attempt = 0; ; attempt++)
+        {
+            try
+            {
+                counterLock = File.Open(lockPath, FileMode.OpenOrCreate, FileAccess.Write, FileShare.None);
+                break;
+            }
+            catch (IOException error) when ((error.HResult & 0xffff) == 32 && attempt < 100)
+            {
+                Thread.Sleep(50);
+            }
+        }
+
+        using (counterLock)
+        {
+            var counterPath = Path.Combine(CounterDirectory, "counter.txt");
+            bool counterExists = File.Exists(counterPath);
+            long previous = counterExists
+                ? long.Parse(File.ReadAllText(counterPath), NumberStyles.None, CultureInfo.InvariantCulture)
+                : 0;
+            BuildNumber = checked(previous + 1).ToString(CultureInfo.InvariantCulture);
+
+            // Replace the counter atomically so an interrupted write cannot reset the sequence.
+            var nextPath = counterPath + ".next";
+            File.WriteAllText(nextPath, BuildNumber);
+            if (counterExists)
+            {
+                File.Replace(nextPath, counterPath, null);
+            }
+            else
+            {
+                File.Move(nextPath, counterPath);
+            }
+        }
+      ]]></Code>
+    </Task>
+  </UsingTask>
+
+  <!-- WPF also compiles a temporary project for XAML; only the app project reserves a number. -->
+  <Target Name="SetFolderManagerBuildVersion" BeforeTargets="GetAssemblyVersion"
+          Condition="'$(MSBuildProjectFile)' == 'FolderManager.Wpf.csproj' and '$(DesignTimeBuild)' != 'true'">
+    <ReserveFolderManagerBuildNumber CounterDirectory="$(MSBuildThisFileDirectory)../.foldermanager-build">
+      <Output TaskParameter="BuildNumber" PropertyName="_FolderManagerBuildNumber" />
+    </ReserveFolderManagerBuildNumber>
+    <PropertyGroup>
+      <InformationalVersion>$(Version)+build.$(_FolderManagerBuildNumber)</InformationalVersion>
+    </PropertyGroup>
+  </Target>
+</Project>

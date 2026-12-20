@@ -1,0 +1,91 @@
+<Window x:Class="FolderManager.Wpf.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:local="clr-namespace:FolderManager.Wpf"
+        Title="Folder Manager" Width="1160" Height="760" MinWidth="850" MinHeight="650"
+        Icon="Assets/AppIcon.ico"
+        WindowStartupLocation="CenterScreen" Background="#F3F5F9" PreviewKeyDown="OnKeyDown">
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="49" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="35" />
+            <RowDefinition Height="33" />
+        </Grid.RowDefinitions>
+        <Border Background="White" BorderBrush="{StaticResource Line}" BorderThickness="0,0,0,1">
+            <DockPanel Margin="14,0" LastChildFill="False">
+                <StackPanel x:Name="NavigationTools" Orientation="Horizontal" VerticalAlignment="Center" />
+                <Border Width="1" Height="29" Background="{StaticResource Line}" Margin="8,0" />
+                <StackPanel x:Name="FileTools" Orientation="Horizontal" VerticalAlignment="Center" />
+                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+                    <StackPanel x:Name="LayoutTools" Orientation="Horizontal" />
+                    <Button Width="34" Margin="6,0,0,0" Style="{StaticResource OutlineButton}"
+                            Tag="Settings" Click="CommandClick" ToolTip="Preferences"
+                            AutomationProperties.Name="Preferences"><local:Glyph Symbol="Settings" /></Button>
+                </StackPanel>
+            </DockPanel>
+        </Border>
+        <Grid Grid.Row="1">
+            <Grid.ColumnDefinitions><ColumnDefinition x:Name="SidebarColumn" Width="201" />
+                <ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
+            <Border Background="#F8F9FC" BorderBrush="{StaticResource Line}" BorderThickness="0,0,1,0">
+                <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                    <ScrollViewer.Resources>
+                        <Style TargetType="ScrollBar" BasedOn="{StaticResource ThinScrollBar}" />
+                    </ScrollViewer.Resources>
+                    <DockPanel Margin="9,8" MinHeight="{Binding ActualHeight, ElementName=SidebarSpace}">
+                        <StackPanel DockPanel.Dock="Bottom" x:Name="Legend" Margin="0,6,0,0" />
+                        <StackPanel x:Name="Places" />
+                    </DockPanel>
+                </ScrollViewer>
+            </Border>
+            <Border x:Name="SidebarSpace" Margin="0,8" IsHitTestVisible="False" Panel.ZIndex="-1" />
+            <Grid x:Name="Panes" Grid.Column="1" Margin="6">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition x:Name="LeftColumn" Width="*" MinWidth="172" />
+                    <ColumnDefinition x:Name="SplitterColumn" Width="14" />
+                    <ColumnDefinition x:Name="RightColumn" Width="*" MinWidth="172" />
+                </Grid.ColumnDefinitions>
+                <local:PaneView x:Name="LeftPane" />
+                <GridSplitter x:Name="Splitter" Grid.Column="1" Width="14" HorizontalAlignment="Stretch"
+                              VerticalAlignment="Stretch" ResizeBehavior="PreviousAndNext" Background="Transparent"
+                              AutomationProperties.Name="Resize panes" DragCompleted="SplitterChanged">
+                    <GridSplitter.Template>
+                        <ControlTemplate TargetType="GridSplitter">
+                            <Border x:Name="Track" Background="Transparent" CornerRadius="5">
+                                <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center">
+                                    <Ellipse Width="3" Height="3" Fill="#9AA8BF" Margin="0,2" />
+                                    <Ellipse Width="3" Height="3" Fill="#9AA8BF" Margin="0,2" />
+                                    <Ellipse Width="3" Height="3" Fill="#9AA8BF" Margin="0,2" />
+                                    <Ellipse Width="3" Height="3" Fill="#9AA8BF" Margin="0,2" />
+                                </StackPanel>
+                            </Border>
+                            <ControlTemplate.Triggers>
+                                <Trigger Property="IsMouseOver" Value="True">
+                                    <Setter TargetName="Track" Property="Background" Value="#E1E8FA" />
+                                </Trigger>
+                                <Trigger Property="IsKeyboardFocused" Value="True">
+                                    <Setter TargetName="Track" Property="Background" Value="#E1E8FA" />
+                                </Trigger>
+                            </ControlTemplate.Triggers>
+                        </ControlTemplate>
+                    </GridSplitter.Template>
+                </GridSplitter>
+                <local:PaneView x:Name="RightPane" Grid.Column="2" />
+            </Grid>
+        </Grid>
+        <Border Grid.Row="2" BorderBrush="{StaticResource Line}" BorderThickness="0,1,0,0">
+            <UniformGrid x:Name="FunctionKeys" Columns="7" Margin="4,3" />
+        </Border>
+        <Border Grid.Row="3" Background="White" BorderBrush="{StaticResource Line}" BorderThickness="0,1,0,0">
+            <DockPanel Margin="16,0">
+                <Button x:Name="Sync" DockPanel.Dock="Right" Height="27" Padding="4,0" Tag="Recovery"
+                        Click="CommandClick" ToolTip="Check for moved or missing items" />
+                <local:Glyph Symbol="Info" DockPanel.Dock="Left" Width="15" Height="15"
+                             Foreground="{StaticResource Muted}" Margin="0,0,6,0" />
+                <TextBlock x:Name="Status" VerticalAlignment="Center" FontSize="11" Text="Loading workspace…"
+                           TextTrimming="CharacterEllipsis" Foreground="{StaticResource Muted}" />
+            </DockPanel>
+        </Border>
+    </Grid>
+</Window>

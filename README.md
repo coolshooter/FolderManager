@@ -1,0 +1,19 @@
+# Folder Manager
+
+Folder Manager is a file manager for Windows, built with WPF.
+It helps you organize files and folders, group them into categories, create convenient links
+to them, track frequently used items, and navigate to those items.
+
+## Start the app
+
+Install the .NET 10 SDK, then run the following command from the repository root:
+
+```powershell
+dotnet run --project FolderManager.Wpf
+```
+
+## Storage
+
+The app stores preferences (`settings.json`) and workspace data, including categories, links,
+and usage totals (`workspace.db`), under `%LOCALAPPDATA%\FolderManager`.
+

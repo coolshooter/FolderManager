@@ -1,0 +1,53 @@
+<Window x:Class="FolderManager.Wpf.EditorWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Text Editor" Width="780" Height="570" MinWidth="540" MinHeight="340"
+        WindowStartupLocation="CenterOwner" Background="White" PreviewKeyDown="EditorKeyDown">
+    <DockPanel>
+        <StackPanel DockPanel.Dock="Top" Margin="15,10,15,9">
+            <TextBlock x:Name="Heading" FontSize="17" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+            <TextBlock x:Name="FilePath" Foreground="{StaticResource Muted}" FontSize="12"
+                       Margin="0,3,0,0" TextTrimming="CharacterEllipsis" />
+        </StackPanel>
+        <Border DockPanel.Dock="Top" Background="#F7F8FB" BorderBrush="{StaticResource SoftLine}"
+                BorderThickness="0,1" Padding="15,5">
+            <StackPanel Orientation="Horizontal">
+                <Button x:Name="SaveButton" Style="{StaticResource PrimaryButton}" Content="Save" MinWidth="62"
+                        IsEnabled="False" Click="SaveClicked" ToolTip="Save (Ctrl+S)"
+                        AutomationProperties.AcceleratorKey="Ctrl+S" />
+                <CheckBox x:Name="Wrap" Content="Word wrap" IsChecked="True" VerticalAlignment="Center"
+                          Margin="13,0,0,0" Click="WrapChanged" />
+                <CheckBox x:Name="Highlight" Content="C# colors" VerticalAlignment="Center"
+                          Margin="13,0,0,0" Visibility="Collapsed" Click="HighlightChanged" />
+                <Button x:Name="Palette" Content="Colors…" Visibility="Collapsed" Margin="5,0,0,0"
+                        Click="PaletteClicked" ToolTip="Customize C# syntax colors" />
+            </StackPanel>
+        </Border>
+        <Border x:Name="PageBar" DockPanel.Dock="Top" Background="#F7F8FB" BorderBrush="{StaticResource SoftLine}"
+                BorderThickness="0,0,0,1" Padding="13,3" Visibility="Collapsed">
+            <DockPanel>
+                <Button x:Name="Previous" Content="‹ Previous" Height="27" Click="PreviousClicked" />
+                <Button x:Name="Next" DockPanel.Dock="Right" Content="Next ›" Height="27" Click="NextClicked" />
+                <Button DockPanel.Dock="Right" Content="Go to page…" Height="27" Click="JumpClicked" />
+                <Slider x:Name="Pages" Minimum="0" VerticalAlignment="Center" Margin="8,0"
+                        AutomationProperties.Name="Position in large file" ValueChanged="PageChanged" />
+            </DockPanel>
+        </Border>
+        <Border DockPanel.Dock="Bottom" Background="#F7F8FB" BorderBrush="{StaticResource SoftLine}"
+                BorderThickness="0,1,0,0" Padding="13,7">
+            <DockPanel TextElement.Foreground="{StaticResource Muted}" TextElement.FontSize="11">
+                <TextBlock x:Name="Position" Margin="0,0,14,0" />
+                <TextBlock x:Name="Words" Margin="0,0,14,0" />
+                <TextBlock x:Name="EditorStatus" TextWrapping="Wrap" Text="Opening…" />
+            </DockPanel>
+        </Border>
+        <AdornerDecorator>
+            <TextBox x:Name="Editor" AcceptsReturn="True" AcceptsTab="True" TextWrapping="Wrap"
+                     BorderThickness="0" Padding="14,10" VerticalScrollBarVisibility="Auto"
+                     HorizontalScrollBarVisibility="Disabled" FontFamily="Consolas" FontSize="14"
+                     IsReadOnly="True" TextChanged="EditorChanged" SelectionChanged="SelectionChanged"
+                     ScrollViewer.ScrollChanged="OnScroll" PreviewMouseWheel="PageWheel" SizeChanged="EditorResized"
+                     AutomationProperties.Name="Document text" />
+        </AdornerDecorator>
+    </DockPanel>
+</Window>

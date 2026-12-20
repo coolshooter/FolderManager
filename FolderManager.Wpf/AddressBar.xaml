@@ -1,0 +1,25 @@
+<UserControl x:Class="FolderManager.Wpf.AddressBar"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:local="clr-namespace:FolderManager.Wpf">
+    <UserControl.Resources>
+        <SolidColorBrush x:Key="AddressChevronBorder" Color="#E8E8E8" />
+    </UserControl.Resources>
+    <DockPanel>
+        <TextBlock x:Name="PathCaption" DockPanel.Dock="Left" Width="50" VerticalAlignment="Center"
+                   FontSize="10" FontWeight="SemiBold"
+                   Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=local:AddressBar}}" />
+        <Border Background="#F6F8FB" CornerRadius="6" BorderBrush="#E6EBF3" BorderThickness="1" Height="30"
+                MouseLeftButtonDown="BackgroundClicked" MouseRightButtonUp="ShowPathAtPointer"
+                PreviewKeyDown="HandlePathMenuKey">
+            <Grid Margin="5,0" ClipToBounds="True" KeyboardNavigation.TabNavigation="Local">
+                <local:AddressCrumbPanel x:Name="Crumbs" VerticalAlignment="Center" Margin="0,0,15,0"
+                                        ClipToBounds="True" />
+                <TextBox x:Name="Editor" Visibility="Collapsed" Background="Transparent" BorderThickness="0"
+                         Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=local:AddressBar}}"
+                         KeyDown="EditorKeyDown" LostKeyboardFocus="EditorLostFocus"
+                         VerticalContentAlignment="Center" />
+            </Grid>
+        </Border>
+    </DockPanel>
+</UserControl>

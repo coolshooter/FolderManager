@@ -1,0 +1,18 @@
+<Solution>
+  <Configurations>
+    <Platform Name="Any CPU" />
+    <Platform Name="x64" />
+    <Platform Name="x86" />
+  </Configurations>
+  <Folder Name="/Solution items/">
+    <File Path="LICENSE.md" />
+    <File Path="README.md" />
+  </Folder>
+  <Project Path="FolderManager.Core.Tests/FolderManager.Core.Tests.csproj" />
+  <Project Path="FolderManager.Core/FolderManager.Core.csproj" />
+  <Project Path="FolderManager.Data/FolderManager.Data.csproj" />
+  <Project Path="FolderManager.Domain.Tests/FolderManager.Domain.Tests.csproj" />
+  <Project Path="FolderManager.Domain/FolderManager.Domain.csproj" />
+  <Project Path="FolderManager.Wpf.Tests/FolderManager.Wpf.Tests.csproj" />
+  <Project Path="FolderManager.Wpf/FolderManager.Wpf.csproj" />
+</Solution>

@@ -1,0 +1,360 @@
+<UserControl x:Class="FolderManager.Wpf.PaneView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:local="clr-namespace:FolderManager.Wpf"
+             xmlns:core="clr-namespace:FolderManager.Core;assembly=FolderManager.Core">
+    <UserControl.Resources>
+        <BooleanToVisibilityConverter x:Key="BoolVisibility" />
+        <PathGeometry x:Key="UsageBars"
+                      Figures="M0,10 H3 V14 H0 Z M5,7 H8 V14 H5 Z M10,4 H13 V14 H10 Z M15,1 H18 V14 H15 Z" />
+        <Style x:Key="SortHeader" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+            <Setter Property="Height" Value="26" />
+            <Setter Property="Padding" Value="2,0" />
+            <Setter Property="FontSize" Value="11" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="HorizontalContentAlignment" Value="Left" />
+            <EventSetter Event="Click" Handler="SortClicked" />
+        </Style>
+        <Style x:Key="UpButton" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+            <Setter Property="Height" Value="27" />
+            <Setter Property="Padding" Value="6,0" />
+            <Setter Property="FontSize" Value="11" />
+            <Setter Property="HorizontalContentAlignment" Value="Left" />
+        </Style>
+        <Style x:Key="PaneNavigationButton" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+            <Setter Property="Width" Value="24" />
+            <Setter Property="Height" Value="23" />
+            <Setter Property="Padding" Value="0" />
+            <Setter Property="Margin" Value="4,0,0,0" />
+            <Setter Property="FontSize" Value="10" />
+            <Setter Property="Foreground" Value="{StaticResource Muted}" />
+            <Setter Property="BorderBrush" Value="{StaticResource SoftLine}" />
+            <Setter Property="FocusVisualStyle">
+                <Setter.Value>
+                    <Style TargetType="Control">
+                        <Setter Property="Template">
+                            <Setter.Value>
+                                <ControlTemplate TargetType="Control">
+                                    <Rectangle Margin="2" RadiusX="3" RadiusY="3" StrokeThickness="1"
+                                               Stroke="{DynamicResource {x:Static SystemColors.ControlTextBrushKey}}"
+                                               StrokeDashArray="1 2" />
+                                </ControlTemplate>
+                            </Setter.Value>
+                        </Setter>
+                    </Style>
+                </Setter.Value>
+            </Setter>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="Surface" CornerRadius="4" Background="{TemplateBinding Background}"
+                                BorderThickness="{TemplateBinding BorderThickness}"
+                                BorderBrush="{TemplateBinding BorderBrush}">
+                            <ContentPresenter Margin="{TemplateBinding Padding}" VerticalAlignment="Center"
+                                              HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}" />
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Surface" Property="Background" Value="{StaticResource SoftLine}" />
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="Surface" Property="Background" Value="{StaticResource Line}" />
+                            </Trigger>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter TargetName="Surface" Property="Opacity" Value="0.46" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+        <Style x:Key="PaneHeaderNavigationButton" TargetType="Button"
+               BasedOn="{StaticResource PaneNavigationButton}">
+            <Setter Property="Width" Value="28" />
+            <Setter Property="Margin" Value="0,0,4,0" />
+        </Style>
+    </UserControl.Resources>
+    <Border x:Name="Card" Background="White" CornerRadius="11" BorderThickness="1"
+            BorderBrush="{StaticResource Line}" SnapsToDevicePixels="True"
+            AllowDrop="True" PreviewDragEnter="CopyDragOver" PreviewDragOver="CopyDragOver" PreviewDrop="CopyDrop"
+            PreviewMouseLeftButtonDown="PaneBackgroundClicked">
+        <Grid>
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" /> <RowDefinition x:Name="HeaderRow" Height="32" />
+                <RowDefinition Height="Auto" /> <RowDefinition Height="*" />
+                <RowDefinition Height="Auto" /> <RowDefinition Height="33" />
+            </Grid.RowDefinitions>
+            <Grid.ColumnDefinitions><ColumnDefinition Width="*" />
+                <ColumnDefinition Width="53" />
+                <ColumnDefinition x:Name="DateColumn" Width="108" />
+                <ColumnDefinition x:Name="ScrollGutter" Width="15" />
+            </Grid.ColumnDefinitions>
+            <StackPanel Grid.ColumnSpan="4" Margin="11,8,11,8">
+                <DockPanel Margin="0,0,0,5">
+                     <Button x:Name="Options" Height="23" Width="28" DockPanel.Dock="Right" Padding="3,0"
+                            Click="OptionsClicked" ToolTip="Pane options" AutomationProperties.Name="Pane options">
+                        <local:Glyph Symbol="More" Width="15" Height="15" />
+                    </Button>
+                    <StackPanel x:Name="AddressBarButtons" DockPanel.Dock="Right" Orientation="Horizontal">
+                        <Button x:Name="ToggleRouteBar" Style="{StaticResource PaneHeaderNavigationButton}"
+                                Foreground="{StaticResource RouteAccent}" Click="ToggleAddressBarClicked">
+                            <local:Glyph x:Name="ToggleRouteGlyph" Symbol="Expand" Width="14" Height="14" />
+                        </Button>
+                        <Button x:Name="ToggleLocationBar" Style="{StaticResource PaneHeaderNavigationButton}"
+                                Foreground="{StaticResource LocationAccent}" Click="ToggleAddressBarClicked">
+                            <local:Glyph x:Name="ToggleLocationGlyph" Symbol="Expand" Width="14" Height="14" />
+                        </Button>
+                    </StackPanel>
+                    <DockPanel HorizontalAlignment="Left" VerticalAlignment="Center" Margin="0,0,4,0">
+                        <Border x:Name="ActiveBadge" DockPanel.Dock="Right" Background="#EDF2FF"
+                                CornerRadius="4" Padding="6,2" VerticalAlignment="Center"
+                                Margin="7,0,0,0" Visibility="Collapsed">
+                            <TextBlock Text="●  Active" Foreground="#2F4FAE" FontSize="10" FontWeight="SemiBold"
+                                       VerticalAlignment="Center" />
+                        </Border>
+                        <StackPanel x:Name="HistoryButtons" DockPanel.Dock="Right" Orientation="Horizontal"
+                                    Margin="6,0,0,0">
+                            <Button x:Name="BackButton" Style="{StaticResource PaneHeaderNavigationButton}"
+                                    IsEnabled="False" Click="BackClicked"
+                                    ToolTip="Back (Alt+Left)" AutomationProperties.Name="Back">
+                                <local:Glyph Symbol="Back" Width="14" Height="14" />
+                            </Button>
+                            <Button x:Name="ForwardButton" Style="{StaticResource PaneHeaderNavigationButton}"
+                                    IsEnabled="False" Click="ForwardClicked"
+                                    ToolTip="Forward (Alt+Right)" AutomationProperties.Name="Forward">
+                                <local:Glyph Symbol="Forward" Width="14" Height="14" />
+                            </Button>
+                            <Button x:Name="MatchLocationButton" Margin="0"
+                                    Style="{StaticResource PaneHeaderNavigationButton}"
+                                    Visibility="Collapsed" Click="MatchLocationClicked"
+                                    ToolTip="Go to the other pane's location"
+                                    AutomationProperties.Name="Go to the other pane's location">
+                                <local:Glyph Symbol="Equal" Width="14" Height="14" />
+                            </Button>
+                        </StackPanel>
+                        <TextBlock x:Name="Caption" FontSize="10" FontWeight="Bold" Foreground="{StaticResource Muted}"
+                                   TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
+                    </DockPanel>
+                </DockPanel>
+                <DockPanel x:Name="RouteBarRow" Visibility="Collapsed">
+                    <Button x:Name="CollapseRouteBar" DockPanel.Dock="Right" Style="{StaticResource PaneNavigationButton}"
+                            Foreground="{StaticResource RouteAccent}" Click="ToggleAddressBarClicked"
+                            ToolTip="Collapse Nav. route bar" AutomationProperties.Name="Collapse Nav. route bar">
+                        <local:Glyph Symbol="Collapse" Width="14" Height="14" />
+                    </Button>
+                    <local:AddressBar x:Name="RouteBar" Foreground="{StaticResource RouteAccent}" />
+                </DockPanel>
+                <DockPanel x:Name="LocationBarRow">
+                    <Button x:Name="CollapseLocationBar" DockPanel.Dock="Right"
+                            Style="{StaticResource PaneNavigationButton}"
+                            Foreground="{StaticResource LocationAccent}" Click="ToggleAddressBarClicked"
+                            ToolTip="Collapse Location bar" AutomationProperties.Name="Collapse Location bar">
+                        <local:Glyph Symbol="Collapse" Width="14" Height="14" />
+                    </Button>
+                    <local:AddressBar x:Name="LocationBar" Foreground="{StaticResource LocationAccent}" />
+                </DockPanel>
+                <Border x:Name="RelationshipsHeading" Background="#F6F8FB" CornerRadius="6"
+                        BorderBrush="#E6EBF3" BorderThickness="1" Height="33" Visibility="Collapsed">
+                    <DockPanel Margin="7,0">
+                        <local:Glyph Symbol="Relations" Width="15" Height="15" Margin="0,0,5,0"
+                                     Foreground="{StaticResource Muted}" />
+                        <TextBlock Text="Relationships" FontWeight="SemiBold" VerticalAlignment="Center" />
+                    </DockPanel>
+                </Border>
+            </StackPanel>
+            <Border Grid.Row="1" Grid.ColumnSpan="4" Background="#F7F8FB" BorderBrush="{StaticResource SoftLine}"
+                    BorderThickness="0,1" />
+            <Button x:Name="NameHeader" Grid.Row="1" Margin="9,0,0,0" Style="{StaticResource SortHeader}"
+                    Tag="{x:Static core:SortMode.Name}" />
+            <Button x:Name="UsageHeader" Grid.Row="1" Grid.Column="1" Style="{StaticResource SortHeader}"
+                    Tag="{x:Static core:SortMode.Usage}" HorizontalContentAlignment="Center" />
+            <Button x:Name="ModifiedHeader" Grid.Row="1" Grid.Column="2" Style="{StaticResource SortHeader}"
+                    Tag="{x:Static core:SortMode.Modified}" />
+            <Grid x:Name="UpButtons" Grid.Row="2" Grid.ColumnSpan="4" Margin="5,2,5,0">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="1" />
+                    <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+                <Button x:Name="RouteUp" Style="{StaticResource UpButton}" Click="UpClicked" IsEnabled="False"
+                        ToolTip="Up in Nav. route (Alt+Up)" AutomationProperties.Name="Up in Nav. route">
+                    <StackPanel Orientation="Horizontal">
+                        <local:Glyph Symbol="Parent" Width="16" Height="16" Margin="0,0,4,0" Foreground="#287957" />
+                        <TextBlock Text="Nav. route" VerticalAlignment="Center" />
+                    </StackPanel>
+                </Button>
+                <Border Grid.Column="1" Background="{StaticResource Line}" Margin="0,3" />
+                <Button x:Name="LocationUp" Grid.Column="2" Style="{StaticResource UpButton}"
+                        Click="UpClicked" IsEnabled="False"
+                        ToolTip="Up in Location (Ctrl+Alt+Up)" AutomationProperties.Name="Up in Location">
+                    <StackPanel Orientation="Horizontal">
+                        <local:Glyph Symbol="Parent" Width="16" Height="16" Margin="0,0,4,0" Foreground="#287957" />
+                        <TextBlock Text="Location" VerticalAlignment="Center" />
+                    </StackPanel>
+                </Button>
+            </Grid>
+            <ListBox x:Name="Items" Grid.Row="3" Grid.ColumnSpan="4" BorderThickness="0" Padding="5,1,5,23"
+                     SelectionMode="Extended" ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                     ScrollViewer.VerticalScrollBarVisibility="Auto" ScrollViewer.ScrollChanged="ListScrolled"
+                     ScrollViewer.CanContentScroll="True" VirtualizingPanel.IsVirtualizing="True"
+                     VirtualizingPanel.VirtualizationMode="Recycling" VirtualizingPanel.ScrollUnit="Pixel"
+                     SelectionChanged="SelectionChanged" PreviewMouseLeftButtonDown="LeftDown"
+                     PreviewKeyDown="ListKeyDown"
+                     PreviewMouseRightButtonDown="RightDown" PreviewMouseRightButtonUp="RightUp"
+                      PreviewMouseLeftButtonUp="LeftUp" PreviewMouseMove="ListMouseMove"
+                      MouseLeave="ListMouseLeave" LostMouseCapture="CaptureLost"
+                      AutomationProperties.Name="Workspace items">
+                <ListBox.Resources>
+                    <Style TargetType="ScrollBar" BasedOn="{StaticResource ThinScrollBar}" />
+                </ListBox.Resources>
+                <ListBox.ItemContainerStyle>
+                    <Style TargetType="ListBoxItem">
+                        <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+                        <Setter Property="AutomationProperties.Name" Value="{Binding DisplayName}" />
+                        <Setter Property="Padding" Value="0" />
+                        <Setter Property="Template">
+                            <Setter.Value>
+                                <ControlTemplate TargetType="ListBoxItem">
+                                     <Grid>
+                                         <Grid.RowDefinitions>
+                                             <RowDefinition Height="Auto" />
+                                             <RowDefinition Height="1" />
+                                         </Grid.RowDefinitions>
+                                         <Border x:Name="RowSurface" Background="Transparent" CornerRadius="5">
+                                             <ContentPresenter />
+                                         </Border>
+                                         <Border x:Name="GroupDivider" Grid.Row="1" Margin="7,0"
+                                                 Background="{StaticResource Line}" IsHitTestVisible="False"
+                                                 Visibility="Collapsed" />
+                                     </Grid>
+                                     <ControlTemplate.Triggers>
+                                         <DataTrigger Binding="{Binding EndsItemGroup}" Value="True">
+                                             <Setter TargetName="GroupDivider" Property="Visibility" Value="Visible" />
+                                         </DataTrigger>
+                                        <Trigger Property="IsMouseOver" Value="True">
+                                            <Setter TargetName="RowSurface" Property="Background" Value="#F3F6FB" />
+                                        </Trigger>
+                                        <Trigger Property="IsSelected" Value="True">
+                                            <Setter TargetName="RowSurface" Property="Background" Value="#E9EFFF" />
+                                        </Trigger>
+                                        <MultiTrigger>
+                                            <MultiTrigger.Conditions>
+                                                <Condition Property="IsSelected" Value="True" />
+                                                <Condition Property="Selector.IsSelectionActive" Value="False" />
+                                            </MultiTrigger.Conditions>
+                                            <Setter TargetName="RowSurface" Property="Background" Value="#F0F2F6" />
+                                        </MultiTrigger>
+                                    </ControlTemplate.Triggers>
+                                </ControlTemplate>
+                            </Setter.Value>
+                        </Setter>
+                        <Style.Triggers>
+                            <DataTrigger Binding="{Binding IsHint}" Value="True">
+                                <Setter Property="Focusable" Value="False" /> <Setter Property="IsEnabled" Value="False" />
+                            </DataTrigger>
+                        </Style.Triggers>
+                    </Style>
+                </ListBox.ItemContainerStyle>
+                <ListBox.ItemTemplate>
+                    <DataTemplate DataType="{x:Type local:PaneRow}">
+                        <Grid x:Name="Row" Height="22" Margin="7,0,0,0" ToolTip="{Binding Details}">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                  <ColumnDefinition Width="53" />
+                                  <ColumnDefinition Width="{Binding Width, Source={x:Reference DateColumn}}" />
+                            </Grid.ColumnDefinitions>
+                             <DockPanel x:Name="NameCell" LastChildFill="True" Margin="0,0,5,0">
+                                <Border Background="Transparent" Margin="0,0,8,0" VerticalAlignment="Center"
+                                        ToolTip="{Binding Type}">
+                                    <local:Glyph Symbol="{Binding Symbol}" Item="{Binding Item}"
+                                                 Width="32" Height="20" ClipToBounds="True"
+                                                 Foreground="{StaticResource Muted}" />
+                                 </Border>
+                                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+                                    <local:Glyph Symbol="Pin" Width="13" Height="13" ToolTip="Pinned"
+                                                 Visibility="{Binding Pinned, Converter={StaticResource BoolVisibility}}" />
+                                    <local:Glyph Symbol="Pin" Width="13" Height="13" ToolTip="Double pinned"
+                                                 Visibility="{Binding DoublePinned, Converter={StaticResource BoolVisibility}}" />
+                                    <local:Glyph Symbol="Info" Width="13" Height="13" Foreground="#946016" ToolTip="Missing"
+                                                 Visibility="{Binding Missing, Converter={StaticResource BoolVisibility}}" />
+                                </StackPanel>
+                                 <Grid x:Name="NameDisplay" VerticalAlignment="Center">
+                                     <TextBlock x:Name="ItemName" VerticalAlignment="Center"
+                                                TextTrimming="CharacterEllipsis">
+                                         <Run Text="{Binding Name, Mode=OneWay}" /><Run Text="{Binding Alias, Mode=OneWay}"
+                                              Foreground="#6D6D6D" FontSize="11.5" />
+                                     </TextBlock>
+                                     <local:StartTrimmedText x:Name="RelativePathText" VerticalAlignment="Center"
+                                                             Text="{Binding RelativePath, Mode=OneWay}"
+                                                             Visibility="Collapsed" />
+                                 </Grid>
+                            </DockPanel>
+                              <Border Grid.Column="1" Background="Transparent" ToolTip="{Binding UsageDescription}"
+                                     AutomationProperties.Name="{Binding UsageDescription}"
+                                     Visibility="{Binding ShowsUsage, Converter={StaticResource BoolVisibility}}">
+                                 <Grid Width="20" Height="14" HorizontalAlignment="Center" VerticalAlignment="Center">
+                                     <Path Data="{StaticResource UsageBars}" Fill="#D0D7E3" />
+                                     <Canvas Width="{Binding UsageFillWidth}" HorizontalAlignment="Left"
+                                             ClipToBounds="True">
+                                         <Path Data="{StaticResource UsageBars}" Fill="{StaticResource Accent}" />
+                                     </Canvas>
+                                 </Grid>
+                              </Border>
+                               <TextBlock Grid.Column="2" Text="{Binding Date}" FontSize="11.5" Margin="0,0,6,0"
+                                          TextTrimming="CharacterEllipsis" VerticalAlignment="Center" Foreground="{StaticResource Muted}" />
+                               <TextBox x:Name="RenameEditor" Grid.ColumnSpan="3" Margin="40,0,5,0"
+                                        VerticalAlignment="Center" HorizontalScrollBarVisibility="Hidden"
+                                        Visibility="Collapsed" AutomationProperties.Name="New item name"
+                                        PreviewKeyDown="InlineRenameKeyDown"
+                                        LostKeyboardFocus="InlineRenameLostFocus" />
+                        </Grid>
+                        <DataTemplate.Triggers>
+                            <DataTrigger Binding="{Binding ShowsRelativePath}" Value="True">
+                                <Setter TargetName="ItemName" Property="Visibility" Value="Collapsed" />
+                                <Setter TargetName="RelativePathText" Property="Visibility" Value="Visible" />
+                            </DataTrigger>
+                            <DataTrigger Binding="{Binding IsHidden}" Value="True">
+                                <Setter TargetName="Row" Property="Opacity" Value="0.55" />
+                            </DataTrigger>
+                            <DataTrigger Binding="{Binding IsSection}" Value="True">
+                                <Setter TargetName="ItemName" Property="FontSize" Value="11.5" />
+                                <Setter TargetName="ItemName" Property="FontWeight" Value="SemiBold" />
+                                <Setter TargetName="ItemName" Property="Foreground" Value="#47556C" />
+                            </DataTrigger>
+                            <DataTrigger Binding="{Binding IsHint}" Value="True">
+                                <Setter TargetName="ItemName" Property="Foreground" Value="{StaticResource Muted}" />
+                            </DataTrigger>
+                            <DataTrigger Binding="{Binding Related}" Value="True">
+                                <Setter TargetName="NameCell" Property="Margin" Value="15,0,5,0" />
+                            </DataTrigger>
+                        </DataTemplate.Triggers>
+                    </DataTemplate>
+                </ListBox.ItemTemplate>
+            </ListBox>
+            <ListBox x:Name="RelatedItems" Grid.Row="4" Grid.ColumnSpan="4" Visibility="Collapsed"
+                     BorderThickness="0,1,0,0" BorderBrush="{StaticResource SoftLine}" Padding="5,0,5,0"
+                     ItemContainerStyle="{Binding ItemContainerStyle, ElementName=Items}"
+                     ItemTemplate="{Binding ItemTemplate, ElementName=Items}"
+                     ScrollViewer.HorizontalScrollBarVisibility="Disabled" ScrollViewer.CanContentScroll="True"
+                     VirtualizingPanel.IsVirtualizing="True" VirtualizingPanel.VirtualizationMode="Recycling"
+                     PreviewMouseLeftButtonDown="LeftDown" PreviewMouseLeftButtonUp="LeftUp"
+                     PreviewMouseRightButtonDown="RelatedRightDown" PreviewMouseRightButtonUp="RelatedRightUp"
+                     PreviewKeyDown="ListKeyDown" AutomationProperties.Name="Related items and containing categories">
+                <ListBox.Resources>
+                    <Style TargetType="ScrollBar" BasedOn="{StaticResource ThinScrollBar}" />
+                </ListBox.Resources>
+            </ListBox>
+            <Border Grid.Row="5" Grid.ColumnSpan="4" Background="#FBFCFE" BorderBrush="{StaticResource SoftLine}"
+                    BorderThickness="0,1,0,0" CornerRadius="0,0,10,10">
+                <DockPanel Margin="11,0">
+                    <Button x:Name="BackToFiles" DockPanel.Dock="Right" Height="26" Content="Back to files"
+                            FontSize="11" Foreground="{StaticResource Accent}" Visibility="Collapsed" Click="BackToFilesClicked" />
+                    <TextBlock x:Name="SelectionCount" DockPanel.Dock="Right" FontSize="11" VerticalAlignment="Center"
+                               Foreground="{StaticResource Muted}" />
+                    <TextBlock x:Name="Count" FontSize="11" VerticalAlignment="Center" Foreground="{StaticResource Muted}"
+                               TextTrimming="CharacterEllipsis" />
+                </DockPanel>
+            </Border>
+        </Grid>
+    </Border>
+</UserControl>
